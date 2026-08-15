@@ -1,0 +1,52 @@
+{
+  "Objects": [
+    {
+      "name": "GiftBox_Small_2",
+      "pos": [
+        6846.8212890625,
+        213.3138427734375,
+        7988.29638671875
+      ],
+      "ypr": [
+        90,
+        0,
+        0
+      ],
+      "scale": 0.9999970197677612,
+      "enableCEPersistency": 0,
+      "customString": ""
+    },
+    {
+      "name": "GiftBox_Small_3",
+      "pos": [
+        6845.93359375,
+        213.3289794921875,
+        7988.21533203125
+      ],
+      "ypr": [
+        90,
+        0,
+        0
+      ],
+      "scale": 0.9999998211860657,
+      "enableCEPersistency": 0,
+      "customString": ""
+    },
+    {
+      "name": "Land_FuelStation_Feed_Enoch",
+      "pos": [
+        6846.94482421875,
+        214.01499938964844,
+        7988.31005859375
+      ],
+      "ypr": [
+        90,
+        0,
+        0
+      ],
+      "scale": 0.9999998211860657,
+      "enableCEPersistency": 0,
+      "customString": ""
+    }
+  ]
+}

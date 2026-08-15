@@ -1,0 +1,60 @@
+# Dependencies and generated output
+node_modules/
+logs/
+*.log
+cache/
+.cache/
+tmp/
+temp/
+
+# Runtime secrets and local configuration
+.env
+.env.*
+!.env.example
+!.env.*.example
+config.json
+
+# Keys and credential containers
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.secret
+*.secrets
+credentials/
+secrets/
+credentials.json
+credentials.*.json
+
+# Databases and dumps
+*.sql
+*.sql.gz
+*.dump
+*.dump.gz
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-*
+
+# Backups and archives
+*.bak
+*.backup
+*.old
+*.save
+*.orig
+*.before-*
+*.backup-*
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+backups/
+archives/
+
+# Runtime state
+.adm-watcher-state.json
+filebrowser.db
+import-data/

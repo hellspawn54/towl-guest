@@ -1,0 +1,68 @@
+{
+  "Objects": [
+    {
+      "name": "Land_Slum_House4",
+      "pos": [
+        8693.404296875,
+        265.52099609375,
+        8659.9365234375
+      ],
+      "ypr": [
+        90,
+        0,
+        0
+      ],
+      "scale": 1.4999847412109375,
+      "enableCEPersistency": 0,
+      "customString": ""
+    },
+    {
+      "name": "GiftBox_Small_1",
+      "pos": [
+        8698.09765625,
+        264,
+        8658.0947265625
+      ],
+      "ypr": [
+        90,
+        0,
+        0
+      ],
+      "scale": 0.9999998211860657,
+      "enableCEPersistency": 0,
+      "customString": ""
+    },
+    {
+      "name": "GiftBox_Small_2",
+      "pos": [
+        8695.0751953125,
+        264,
+        8658.349609375
+      ],
+      "ypr": [
+        90,
+        0,
+        0
+      ],
+      "scale": 0.9999996423721313,
+      "enableCEPersistency": 0,
+      "customString": ""
+    },
+    {
+      "name": "GiftBox_Small_3",
+      "pos": [
+        8692.1865234375,
+        264,
+        8658.0859375
+      ],
+      "ypr": [
+        90,
+        0,
+        0
+      ],
+      "scale": 0.9999997615814209,
+      "enableCEPersistency": 0,
+      "customString": ""
+    }
+  ]
+}

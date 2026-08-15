@@ -1,0 +1,52 @@
+{
+  "Objects": [
+    {
+      "name": "StaticObj_Wall_VilVar2_4_2",
+      "pos": [
+        8685.029296875,
+        265.4029235839844,
+        8674.0498046875
+      ],
+      "ypr": [
+        90,
+        0,
+        -90
+      ],
+      "scale": 0.9999988079071045,
+      "enableCEPersistency": 0,
+      "customString": ""
+    },
+    {
+      "name": "GiftBox_Small_2",
+      "pos": [
+        8684.98046875,
+        263.8887634277344,
+        8674.609375
+      ],
+      "ypr": [
+        90,
+        0,
+        0
+      ],
+      "scale": 0.9999995827674866,
+      "enableCEPersistency": 0,
+      "customString": ""
+    },
+    {
+      "name": "GiftBox_Small_3",
+      "pos": [
+        8683.56640625,
+        263.97003173828125,
+        8674.5478515625
+      ],
+      "ypr": [
+        90,
+        0,
+        0
+      ],
+      "scale": 0.9999998211860657,
+      "enableCEPersistency": 0,
+      "customString": ""
+    }
+  ]
+}

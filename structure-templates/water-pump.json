@@ -1,0 +1,52 @@
+{
+  "Objects": [
+    {
+      "name": "Land_Misc_Well_Pump_Blue",
+      "pos": [
+        6844.81005859375,
+        213.40699768066406,
+        7988.80615234375
+      ],
+      "ypr": [
+        90,
+        0,
+        0
+      ],
+      "scale": 0.9999998211860657,
+      "enableCEPersistency": 0,
+      "customString": ""
+    },
+    {
+      "name": "GiftBox_Small_2",
+      "pos": [
+        6844.708984375,
+        213.3852996826172,
+        7988.87158203125
+      ],
+      "ypr": [
+        90,
+        0,
+        0
+      ],
+      "scale": 0.9999977350234985,
+      "enableCEPersistency": 0,
+      "customString": ""
+    },
+    {
+      "name": "GiftBox_Small_3",
+      "pos": [
+        6844.8056640625,
+        213.36563110351562,
+        7987.87158203125
+      ],
+      "ypr": [
+        90,
+        0,
+        0
+      ],
+      "scale": 0.9999998211860657,
+      "enableCEPersistency": 0,
+      "customString": ""
+    }
+  ]
+}

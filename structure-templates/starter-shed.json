@@ -1,0 +1,68 @@
+{
+  "Objects": [
+    {
+      "name": "GiftBox_Small_1",
+      "pos": [
+        4185.33154296875,
+        259.2528991699219,
+        5645.39892578125
+      ],
+      "ypr": [
+        90,
+        0,
+        0
+      ],
+      "scale": 0.9999998211860657,
+      "enableCEPersistency": 0,
+      "customString": ""
+    },
+    {
+      "name": "GiftBox_Small_2",
+      "pos": [
+        4178.09130859375,
+        259.2921142578125,
+        5644.99462890625
+      ],
+      "ypr": [
+        90,
+        0,
+        0
+      ],
+      "scale": 0.9999955892562866,
+      "enableCEPersistency": 0,
+      "customString": ""
+    },
+    {
+      "name": "GiftBox_Small_3",
+      "pos": [
+        4169.94140625,
+        259.2431335449219,
+        5645.408203125
+      ],
+      "ypr": [
+        90,
+        0,
+        0
+      ],
+      "scale": 0.9999998211860657,
+      "enableCEPersistency": 0,
+      "customString": ""
+    },
+    {
+      "name": "Land_Barn_Wood2",
+      "pos": [
+        4177.4599609375,
+        261.5899963378906,
+        5644.91650390625
+      ],
+      "ypr": [
+        90,
+        0,
+        0
+      ],
+      "scale": 0.9999998211860657,
+      "enableCEPersistency": 0,
+      "customString": ""
+    }
+  ]
+}

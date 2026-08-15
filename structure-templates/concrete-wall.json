@@ -1,0 +1,52 @@
+{
+  "Objects": [
+    {
+      "name": "StaticObj_Wall_MilCnc_4",
+      "pos": [
+        8694.89453125,
+        264.843994140625,
+        8655.935546875
+      ],
+      "ypr": [
+        89.99994659423828,
+        0,
+        0
+      ],
+      "scale": 0.9999977350234985,
+      "enableCEPersistency": 0,
+      "customString": ""
+    },
+    {
+      "name": "GiftBox_Small_2",
+      "pos": [
+        8694.53125,
+        264.2674560546875,
+        8655.921875
+      ],
+      "ypr": [
+        90,
+        0,
+        0
+      ],
+      "scale": 0.9999971389770508,
+      "enableCEPersistency": 0,
+      "customString": ""
+    },
+    {
+      "name": "GiftBox_Small_3",
+      "pos": [
+        8693.166015625,
+        264.2923889160156,
+        8655.857421875
+      ],
+      "ypr": [
+        90,
+        0,
+        0
+      ],
+      "scale": 0.9999992847442627,
+      "enableCEPersistency": 0,
+      "customString": ""
+    }
+  ]
+}
