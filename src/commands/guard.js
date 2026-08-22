@@ -3,6 +3,8 @@ const {
   PermissionFlagsBits
 }=require("discord.js");
 const db=require("../database.js");
+const {normalizeGamertag,normalizeMapKey,sqlNormalizeGamertag}=require("../guard/guardIdentity.js");
+const {activeBaseMembershipForPlayer}=require("../guard/guardBaseChecks.js");
 
 module.exports={
   data:new SlashCommandBuilder()
@@ -82,14 +84,19 @@ module.exports={
       return interaction.reply({content:"Link your Xbox gamertag to T.O.W.L first.",flags: 64});
     }
 
+    const [[mapSetting] = []]=await db.query(
+      "SELECT setting_value FROM server_settings WHERE setting_key='active_map' LIMIT 1"
+    );
+    const activeMap=normalizeMapKey(mapSetting?.setting_value||"chernarusplus");
+
     const [bases]=await db.query(
       `SELECT b.*
        FROM guard_bases b
        JOIN guard_base_members m ON m.guard_base_id=b.id
-       WHERE LOWER(m.xbox_gamertag)=LOWER(?)
-         AND b.map_key=(SELECT setting_value FROM server_settings WHERE setting_key='active_map' LIMIT 1)
+       WHERE ${sqlNormalizeGamertag("m.xbox_gamertag")}=?
+         AND b.map_key=?
          AND b.status='active'`,
-      [requester]
+      [normalizeGamertag(requester),activeMap]
     );
 
     if(sub==="bases"){
@@ -103,16 +110,12 @@ module.exports={
 
     if(sub==="allow"){
       const gt=interaction.options.getString("gamertag").trim();
-      const [other]=await db.query(
-        `SELECT b.name FROM guard_base_members m JOIN guard_bases b ON b.id=m.guard_base_id
-         WHERE LOWER(m.xbox_gamertag)=LOWER(?) AND b.status='active' AND b.id<>? LIMIT 1`,
-        [gt,base.id]
-      );
-      if(other.length)return interaction.reply({content:`${gt} already belongs to ${other[0].name}.`,flags: 64});
+      const other=await activeBaseMembershipForPlayer(db,gt,activeMap,base.id);
+      if(other)return interaction.reply({content:`${gt} already belongs to ${other.name} on ${activeMap}.`,flags: 64});
 
       const [linked]=await db.query(
-        "SELECT discord_id FROM players WHERE LOWER(xbox_gamertag)=LOWER(?) LIMIT 1",
-        [gt]
+        `SELECT discord_id FROM players WHERE ${sqlNormalizeGamertag("xbox_gamertag")}=? LIMIT 1`,
+        [normalizeGamertag(gt)]
       );
       await db.query(
         `INSERT INTO guard_base_members
@@ -126,13 +129,13 @@ module.exports={
 
     if(sub==="remove"){
       const gt=interaction.options.getString("gamertag").trim();
-      if(gt.toLowerCase()===base.owner_gamertag.toLowerCase()){
+      if(normalizeGamertag(gt)===normalizeGamertag(base.owner_gamertag)){
         return interaction.reply({content:"The base owner cannot be removed.",flags: 64});
       }
       const [result]=await db.query(
         `DELETE FROM guard_base_members
-         WHERE guard_base_id=? AND LOWER(xbox_gamertag)=LOWER(?)`,
-        [base.id,gt]
+         WHERE guard_base_id=? AND ${sqlNormalizeGamertag("xbox_gamertag")}=?`,
+        [base.id,normalizeGamertag(gt)]
       );
       return interaction.reply({content:result.affectedRows?`${gt} was removed from **${base.name}**.`:`${gt} was not on that base.`,flags: 64});
     }

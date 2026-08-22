@@ -3,6 +3,14 @@ const db=require("../database.js");
 const intelligencePhase3=require("../intelligence/intelligencePhase3Service.js");
 const intelligence=require("../intelligence/intelligenceService.js");
 const {syncGamertag}=require("../nitradoApi/guardBanList.js");
+const {normalizeGamertag,normalizeMapKey,sqlNormalizeGamertag}=require("./guardIdentity.js");
+const {
+  acquireGuardBaseCreationLock,
+  activeBaseAtFlagLocation,
+  assertCanCreateBase,
+  pendingBaseSetupForPlayer,
+  releaseGuardBaseCreationLock
+}=require("./guardBaseChecks.js");
 const {
   ActionRowBuilder,
   ButtonBuilder,
@@ -108,7 +116,7 @@ class GuardService {
     const [rows]=await db.query(
       "SELECT setting_value FROM server_settings WHERE setting_key='active_map' LIMIT 1"
     ).catch(()=>[[]]);
-    const key=rows[0]?.setting_value||"chernarusplus";
+    const key=normalizeMapKey(rows[0]?.setting_value||"chernarusplus");
     this.mapCache={key,expires:Date.now()+60000};
     return key;
   }
@@ -159,9 +167,9 @@ class GuardService {
     const [rows]=await db.query(
       `SELECT id FROM guard_base_members
        WHERE guard_base_id=?
-         AND REPLACE(LOWER(xbox_gamertag),' ','')=REPLACE(LOWER(?),' ','')
+         AND ${sqlNormalizeGamertag("xbox_gamertag")} = ?
        LIMIT 1`,
-      [base.id,gamertag]
+      [base.id,normalizeGamertag(gamertag)]
     );
     return rows.length>0;
   }
@@ -292,11 +300,17 @@ class GuardService {
     const [existingMember]=await db.query(
       `SELECT b.name FROM guard_base_members m
        JOIN guard_bases b ON b.id=m.guard_base_id
-       WHERE LOWER(m.xbox_gamertag)=LOWER(?) AND b.map_key=? AND b.status='active'
+       WHERE ${sqlNormalizeGamertag("m.xbox_gamertag")}=? AND b.map_key=? AND b.status='active'
        LIMIT 1`,
-      [event.player,mapKey]
+      [normalizeGamertag(event.player),mapKey]
     );
     if(existingMember.length)return;
+
+    const existingPending=await pendingBaseSetupForPlayer(db,event.player,mapKey);
+    if(existingPending)return;
+
+    const existingFlagBase=await activeBaseAtFlagLocation(db,mapKey,event.x,event.y);
+    if(existingFlagBase)return;
 
     const id=crypto.randomUUID();
     await db.query(
@@ -356,9 +370,36 @@ class GuardService {
 
     const rule=await this.getRuleForFlag(pending.flag_classname);
     const connection=await db.getConnection();
+    let baseCreationLockKey=null;
 
     try{
+      baseCreationLockKey=await acquireGuardBaseCreationLock(connection,{
+        gamertag:pending.xbox_gamertag,
+        mapKey:pending.map_key,
+        x:pending.world_x,
+        y:pending.world_y
+      });
       await connection.beginTransaction();
+
+      const canCreate=await assertCanCreateBase(connection,{
+        gamertag:pending.xbox_gamertag,
+        mapKey:pending.map_key,
+        x:pending.world_x,
+        y:pending.world_y,
+        radius:rule.default_radius
+      });
+
+      if(!canCreate.ok){
+        await connection.query("DELETE FROM guard_pending_base_setups WHERE id=?",[id]);
+        await connection.commit();
+        await interaction.reply({
+          content:canCreate.reason==="PLAYER_ALREADY_HAS_ACTIVE_BASE_ON_MAP"
+            ? `Guard did not create a duplicate base. You already belong to **${canCreate.base.name}** on **${normalizeMapKey(pending.map_key)}**.`
+            : `Guard did not create a duplicate base. **${canCreate.base.name}** already exists at that flag location.`,
+          flags: 64
+        });
+        return true;
+      }
 
       const [result]=await connection.query(
         `INSERT INTO guard_bases
@@ -401,7 +442,15 @@ class GuardService {
       await connection.rollback();
       throw error;
     }finally{
-      connection.release();
+      let releaseFailed=false;
+      try{
+        await releaseGuardBaseCreationLock(connection,baseCreationLockKey);
+      }catch(error){
+        releaseFailed=true;
+        console.error("[GUARD] Failed to release base creation lock; destroying DB connection.",error);
+      }
+      if(releaseFailed&&typeof connection.destroy==="function")connection.destroy();
+      else connection.release();
     }
 
     return true;
