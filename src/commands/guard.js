@@ -6,6 +6,17 @@ const db=require("../database.js");
 const {normalizeGamertag,normalizeMapKey,sqlNormalizeGamertag}=require("../guard/guardIdentity.js");
 const {activeBaseMembershipForPlayer}=require("../guard/guardBaseChecks.js");
 
+function isBaseOwner(base,discordId,requesterGamertag){
+  if(!base||!discordId||!requesterGamertag)return false;
+
+  const requesterKey=normalizeGamertag(requesterGamertag);
+  const ownerKey=normalizeGamertag(base.owner_gamertag);
+  if(!requesterKey||!ownerKey||requesterKey!==ownerKey)return false;
+
+  const ownerDiscordId=String(base.owner_discord_id||"").trim();
+  return Boolean(ownerDiscordId)&&ownerDiscordId===String(discordId);
+}
+
 module.exports={
   data:new SlashCommandBuilder()
     .setName("guard")
@@ -104,12 +115,19 @@ module.exports={
       return interaction.reply({content:lines.length?`\`\`\`text\n${lines.join("\n")}\n\`\`\``:"You are not on a protected Guard base.",flags: 64});
     }
 
-    const baseName=interaction.options.getString("base");
+    const baseName=interaction.options.getString("base")?.trim()||"";
+    if(!baseName)return interaction.reply({content:"Base name cannot be empty.",flags: 64});
+
     const base=bases.find(b=>b.name.toLowerCase()===baseName.toLowerCase());
     if(!base)return interaction.reply({content:"That protected base was not found or you are not a member.",flags: 64});
 
+    if(!isBaseOwner(base,discordId,requester)){
+      return interaction.reply({content:"Only the base owner can change its allow list or name.",flags: 64});
+    }
+
     if(sub==="allow"){
       const gt=interaction.options.getString("gamertag").trim();
+      if(!normalizeGamertag(gt))return interaction.reply({content:"Gamertag cannot be empty.",flags: 64});
       const other=await activeBaseMembershipForPlayer(db,gt,activeMap,base.id);
       if(other)return interaction.reply({content:`${gt} already belongs to ${other.name} on ${activeMap}.`,flags: 64});
 
@@ -129,6 +147,7 @@ module.exports={
 
     if(sub==="remove"){
       const gt=interaction.options.getString("gamertag").trim();
+      if(!normalizeGamertag(gt))return interaction.reply({content:"Gamertag cannot be empty.",flags: 64});
       if(normalizeGamertag(gt)===normalizeGamertag(base.owner_gamertag)){
         return interaction.reply({content:"The base owner cannot be removed.",flags: 64});
       }
@@ -142,6 +161,7 @@ module.exports={
 
     if(sub==="rename"){
       const newName=interaction.options.getString("name").trim().slice(0,160);
+      if(!newName)return interaction.reply({content:"New base name cannot be empty.",flags: 64});
       await db.query("UPDATE guard_bases SET name=? WHERE id=?",[newName,base.id]);
       if(base.world_entity_id){
         await db.query("UPDATE world_entities SET name=? WHERE id=?",[newName,base.world_entity_id]).catch(()=>{});
@@ -155,3 +175,5 @@ module.exports={
     return guard.handleButton(interaction);
   }
 };
+
+module.exports.isBaseOwner=isBaseOwner;
